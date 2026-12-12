@@ -3,7 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Flutter Developer Portfolio">
+  <meta name="description" content="Flutter developer in South Korea. Maker of Coramdeo Note and lightweight VS Code extensions. 한국의 Flutter 개발자 dev.coramdeo의 포트폴리오.">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="canonical" href="https://devcoramdeo.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="dev.coramdeo">
+  <meta property="og:title" content="Flutter Developer · dev.coramdeo">
+  <meta property="og:description" content="A terminal-style portfolio. Type /projects to look around.">
+  <meta property="og:url" content="https://devcoramdeo.com/">
+  <meta property="og:image" content="https://devcoramdeo.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="dev.coramdeo terminal-style portfolio">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -405,13 +417,74 @@
       margin-left: 1px;
     }
 
+    /* ── Keyboard focus ── */
+    a:focus-visible,
+    button:focus-visible,
+    .panel-title-bar:focus-visible {
+      outline: 1px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+    .panel-title-bar:focus-visible { outline-offset: -2px; }
+
+    /* ── Command chips (touch / small screens) ── */
+    .cmd-chips { display: none; }
+
+    .cmd-chip {
+      min-height: 34px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--panel-bg);
+      color: var(--accent2);
+      font: inherit;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .cmd-chip:active { border-color: var(--accent); color: var(--accent); }
+
     /* ── Responsive ── */
+    @media (max-width: 600px), (hover: none) {
+      .cmd-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; }
+      .shortcut-hint, .terminal-input-area > .terminal-separator { display: none; }
+
+      /* chips | buddy on top, full-width input below */
+      .bottom-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; }
+      .terminal-input-area { display: contents; }
+      .cmd-chips  { grid-area: 1 / 1; align-content: flex-end; }
+      .eave-wrap  { grid-area: 1 / 2; position: relative; align-self: stretch; }
+      .input-row  { grid-area: 2 / 1 / 3 / 3; }
+      .eave-bubble { position: absolute; right: 0; bottom: 100%; }
+
+      /* iOS zooms the page when a focused input is under 16px */
+      #cmd-input { font-size: 16px; }
+    }
+
     @media (max-width: 600px) {
       body { font-size: 12px; padding: 8px; }
-      .panel-body { grid-template-columns: 1fr; }
-      .panel-left { border-right: none; border-bottom: 1px solid var(--border); padding: 12px; }
-      .ascii-logo { font-size: 11px; }
+      .panel-body { grid-template-columns: 1fr; max-height: 600px; }
+      .panel-left { border-right: none; border-bottom: 1px solid var(--border); padding: 10px 12px; gap: 4px; }
+      .panel-right { padding: 10px 12px; gap: 4px; }
+      .ascii-logo { font-size: 10px; line-height: 1.2; }
       .eave-ascii { font-size: 10px; }
+    }
+
+    /* Very small phones: keep the input on screen */
+    @media (max-width: 600px) and (max-height: 620px) {
+      .ascii-logo { display: none; }
+    }
+
+    /* On-screen keyboard open: give the space to the output */
+    .compact .panel-body,
+    .compact .eave-wrap { display: none; }
+    .compact .panel-title-bar { border-bottom: none; }
+    .compact .cmd-chips { flex-wrap: nowrap; overflow-x: auto; padding: 4px 0; scrollbar-width: none; grid-area: 1 / 1 / 2 / 3; }
+    .compact .cmd-chip { flex-shrink: 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
     }
   </style>
 </head>
@@ -420,14 +493,14 @@
 
   <!-- Welcome Panel -->
   <div class="welcome-panel" id="welcome-panel">
-    <div class="panel-title-bar" id="panel-title-bar">
-      <span class="panel-toggle" id="panel-toggle">▼</span>
+    <div class="panel-title-bar" id="panel-title-bar" role="button" tabindex="0" aria-expanded="true">
+      <span class="panel-toggle" id="panel-toggle" aria-hidden="true">▼</span>
       <span class="title-text">Claude Code v3.1.91</span>
     </div>
     <div class="panel-body">
       <div class="panel-left">
-        <div class="welcome-name">Welcome back!</div>
-        <div class="ascii-logo">  .-----------.
+        <div class="welcome-name" data-i18n="welcome">Welcome back!</div>
+        <div class="ascii-logo" aria-hidden="true">  .-----------.
   |  &gt;_       |
   |           |
   |___________|
@@ -440,16 +513,16 @@
         </div>
       </div>
       <div class="panel-right">
-        <div class="panel-section-title">Tips for getting started</div>
+        <div class="panel-section-title" data-i18n="tipsTitle">Tips for getting started</div>
         <hr class="panel-divider">
-        <div class="tip-text">Type <span class="cmd">/help</span> to see all available commands</div>
-        <div class="tip-text">Try <span class="cmd">/about</span> to learn more</div>
-        <div class="tip-text">Use <span class="cmd">/lang</span> to switch to Korean · 한국어 전환</div>
+        <div class="tip-text" data-i18n="tipHelp">Type <span class="cmd">/help</span> to see all available commands</div>
+        <div class="tip-text" data-i18n="tipAbout">Try <span class="cmd">/about</span> to learn more</div>
+        <div class="tip-text" data-i18n="tipLang">Use <span class="cmd">/lang</span> to switch to Korean · 한국어 전환</div>
         <hr class="panel-divider">
-        <div class="panel-section-title">Recent activity</div>
+        <div class="panel-section-title" data-i18n="recentTitle">Recent activity</div>
         <hr class="panel-divider">
-        <div class="tip-text">Coramdeo Note — Flutter app release</div>
-        <div class="tip-text">Portfolio site — live update</div>
+        <div class="tip-text" data-i18n="recentNote">Coramdeo Note — Flutter app release</div>
+        <div class="tip-text" data-i18n="recentSite">Portfolio site — live update</div>
       </div>
     </div>
   </div>
@@ -459,24 +532,33 @@
     <hr class="terminal-separator">
 
     <div class="output-wrap">
-      <div class="output-area" id="output"></div>
+      <div class="output-area" id="output" role="log" aria-live="polite" tabindex="-1">
+        <noscript>
+          <p>Flutter developer based in South Korea · 한국에서 활동하는 Flutter 개발자입니다.</p>
+          <p><a href="https://play.google.com/store/apps/details?id=com.coramdeo.coramdeo_note">Coramdeo Note</a> — sermon notes with Bible verse autocomplete</p>
+          <p><a href="https://marketplace.visualstudio.com/items?itemName=devcoramdeo.my-claude-usage">My Claude Usage</a> — Claude Code usage in the VS Code status bar</p>
+          <p><a href="https://marketplace.visualstudio.com/items?itemName=devcoramdeo.my-agy-usage">My Antigravity Usage</a> — Antigravity quota in the status bar</p>
+          <p><a href="https://github.com/coramdeo643">GitHub</a> · <a href="mailto:dev.coramdeo@gmail.com">dev.coramdeo@gmail.com</a></p>
+        </noscript>
+      </div>
     </div>
 
     <div class="bottom-bar">
       <div class="terminal-input-area">
         <!-- Slash dropdown -->
-        <div class="slash-dropdown" id="slash-dropdown"></div>
+        <div class="slash-dropdown" id="slash-dropdown" role="listbox"></div>
+        <div class="cmd-chips" id="cmd-chips"></div>
         <div class="input-row">
-          <span class="prompt-symbol">❯</span>
-          <input id="cmd-input" type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type a command... (/help for list)">
+          <span class="prompt-symbol" aria-hidden="true">❯</span>
+          <input id="cmd-input" type="text" role="combobox" aria-label="Command" aria-controls="slash-dropdown" aria-expanded="false" autocomplete="off" autocorrect="off" autocapitalize="off" enterkeyhint="go" spellcheck="false" placeholder="Type a command... (/help for list)">
         </div>
         <hr class="terminal-separator">
-        <div class="shortcut-hint"><span>?</span> for shortcuts &nbsp;·&nbsp; <span>↑↓</span> history &nbsp;·&nbsp; <span>Tab</span> autocomplete</div>
+        <div class="shortcut-hint" data-i18n="hint"><span>?</span> for shortcuts &nbsp;·&nbsp; <span>↑↓</span> history &nbsp;·&nbsp; <span>Tab</span> autocomplete</div>
       </div>
       <!-- Eave -->
       <div class="eave-wrap">
         <div class="eave-bubble" id="eave-bubble">Try /help !</div>
-        <div class="eave-ascii" id="eave-ascii"> .----. 
+        <div class="eave-ascii" id="eave-ascii" aria-hidden="true"> .----. 
 ( @  @ )
 (______)
 /\/\/\/\
@@ -489,9 +571,17 @@
 
 <script>
 (function () {
-  const COMMANDS = ['/about', '/skills', '/projects', '/contact', '/lang', '/help', '/clear'];
+  const LANG_KEY = 'coramdeo.lang';
 
-  let lang = 'en';
+  // localStorage throws when storage is blocked; the site must still work then
+  function loadLang() {
+    try { return localStorage.getItem(LANG_KEY) === 'ko' ? 'ko' : 'en'; } catch { return 'en'; }
+  }
+  function saveLang(value) {
+    try { localStorage.setItem(LANG_KEY, value); } catch { /* not persisted */ }
+  }
+
+  let lang = loadLang();
   let history = [];
   let histIdx = -1;
 
@@ -530,15 +620,13 @@
         { type: 'section-header', text: 'Skills & Stack' },
         { type: 'separator' },
         { type: 'indent', text: 'Languages', color: 'accent' },
-        { type: 'indent2', text: 'Dart · Kotlin · Swift · JavaScript · TypeScript', color: 'normal' },
+        { type: 'indent2', text: 'Dart · TypeScript · Python', color: 'normal' },
         { type: 'normal', text: '' },
         { type: 'indent', text: 'Frameworks & Libraries', color: 'accent' },
-        { type: 'indent2', text: 'Flutter · Riverpod · Provider · GoRouter · Freezed', color: 'normal' },
-        { type: 'indent2', text: 'Firebase · REST API · GraphQL', color: 'normal' },
+        { type: 'indent2', text: 'Flutter · Riverpod · React · Firebase', color: 'normal' },
         { type: 'normal', text: '' },
-        { type: 'indent', text: 'Tools & Platforms', color: 'accent' },
-        { type: 'indent2', text: 'Android Studio · VS Code · Xcode', color: 'normal' },
-        { type: 'indent2', text: 'Git · GitHub · Figma · Notion', color: 'normal' },
+        { type: 'indent', text: 'Tools', color: 'accent' },
+        { type: 'indent2', text: 'Git · VS Code · Figma', color: 'normal' },
         { type: 'separator' },
         { type: 'dim', text: '  Always learning. Currently exploring: Claude Agent SDK, AI-powered apps.' },
       ],
@@ -546,9 +634,22 @@
         { type: 'section-header', text: 'Featured Projects' },
         { type: 'separator' },
         { type: 'indent', text: '◆ Coramdeo Note', color: 'blue' },
-        { type: 'indent2', text: 'A minimalist note-taking app built with Flutter.', color: 'normal' },
-        { type: 'indent2', text: 'Supports markdown, tags, and cross-platform sync.', color: 'normal' },
-        { type: 'indent2', text: 'Stack: Flutter · Firebase · Riverpod · GoRouter', color: 'dim' },
+        { type: 'indent2', text: 'A sermon note app with Bible verse autocomplete.', color: 'normal' },
+        { type: 'indent2', text: 'Type @ while you listen to find a verse and drop it into your note.', color: 'normal' },
+        { type: 'indent2', text: 'Stack: Flutter · Provider · Firebase', color: 'dim' },
+        { type: 'indent2', text: 'play.google.com/store/apps/details?id=com.coramdeo.coramdeo_note', color: 'dim' },
+        { type: 'normal', text: '' },
+        { type: 'indent', text: '◆ My Claude Usage', color: 'blue' },
+        { type: 'indent2', text: 'Your Claude Code usage, right in the VS Code status bar.', color: 'normal' },
+        { type: 'indent2', text: 'Shows the 5-hour session and weekly limits at a glance.', color: 'normal' },
+        { type: 'indent2', text: 'Stack: TypeScript · VS Code API', color: 'dim' },
+        { type: 'indent2', text: 'marketplace.visualstudio.com/items?itemName=devcoramdeo.my-claude-usage', color: 'dim' },
+        { type: 'normal', text: '' },
+        { type: 'indent', text: '◆ My Antigravity Usage', color: 'blue' },
+        { type: 'indent2', text: 'Antigravity AI quota in the status bar.', color: 'normal' },
+        { type: 'indent2', text: 'Fully local, about 30 KB, no external network calls.', color: 'normal' },
+        { type: 'indent2', text: 'Stack: TypeScript · VS Code API', color: 'dim' },
+        { type: 'indent2', text: 'marketplace.visualstudio.com/items?itemName=devcoramdeo.my-agy-usage', color: 'dim' },
         { type: 'normal', text: '' },
         { type: 'indent', text: '◆ dev.coramdeo Portfolio', color: 'blue' },
         { type: 'indent2', text: 'This very site — Claude Code CLI style portfolio.', color: 'normal' },
@@ -601,25 +702,36 @@
         { type: 'section-header', text: '기술 스택' },
         { type: 'separator' },
         { type: 'indent', text: '언어', color: 'accent' },
-        { type: 'indent2', text: 'Dart · Kotlin · Swift · JavaScript · TypeScript', color: 'normal' },
+        { type: 'indent2', text: 'Dart · TypeScript · Python', color: 'normal' },
         { type: 'normal', text: '' },
         { type: 'indent', text: '프레임워크 & 라이브러리', color: 'accent' },
-        { type: 'indent2', text: 'Flutter · Riverpod · Provider · GoRouter · Freezed', color: 'normal' },
-        { type: 'indent2', text: 'Firebase · REST API · GraphQL', color: 'normal' },
+        { type: 'indent2', text: 'Flutter · Riverpod · React · Firebase', color: 'normal' },
         { type: 'normal', text: '' },
-        { type: 'indent', text: '도구 & 플랫폼', color: 'accent' },
-        { type: 'indent2', text: 'Android Studio · VS Code · Xcode', color: 'normal' },
-        { type: 'indent2', text: 'Git · GitHub · Figma · Notion', color: 'normal' },
+        { type: 'indent', text: '도구', color: 'accent' },
+        { type: 'indent2', text: 'Git · VS Code · Figma', color: 'normal' },
         { type: 'separator' },
         { type: 'dim', text: '  계속 배우는 중. 현재 탐구: Claude Agent SDK, AI 기반 앱.' },
       ],
       projects: [
         { type: 'section-header', text: '주요 프로젝트' },
         { type: 'separator' },
-        { type: 'indent', text: '◆ Coramdeo Note', color: 'blue' },
-        { type: 'indent2', text: 'Flutter로 만든 미니멀 노트 앱.', color: 'normal' },
-        { type: 'indent2', text: '마크다운, 태그, 크로스플랫폼 동기화 지원.', color: 'normal' },
-        { type: 'indent2', text: 'Stack: Flutter · Firebase · Riverpod · GoRouter', color: 'dim' },
+        { type: 'indent', text: '◆ 코람데오 노트', color: 'blue' },
+        { type: 'indent2', text: '성경 구절 자동완성이 되는 설교 노트 앱.', color: 'normal' },
+        { type: 'indent2', text: '설교를 들으며 @만 입력하면 구절을 찾아 노트에 바로 넣어줍니다.', color: 'normal' },
+        { type: 'indent2', text: 'Stack: Flutter · Provider · Firebase', color: 'dim' },
+        { type: 'indent2', text: 'play.google.com/store/apps/details?id=com.coramdeo.coramdeo_note', color: 'dim' },
+        { type: 'normal', text: '' },
+        { type: 'indent', text: '◆ My Claude Usage', color: 'blue' },
+        { type: 'indent2', text: 'Claude Code 사용량을 VS Code 상태 표시줄에 띄워주는 확장.', color: 'normal' },
+        { type: 'indent2', text: '5시간 세션과 주간 한도를 한눈에 확인할 수 있습니다.', color: 'normal' },
+        { type: 'indent2', text: 'Stack: TypeScript · VS Code API', color: 'dim' },
+        { type: 'indent2', text: 'marketplace.visualstudio.com/items?itemName=devcoramdeo.my-claude-usage', color: 'dim' },
+        { type: 'normal', text: '' },
+        { type: 'indent', text: '◆ My Antigravity Usage', color: 'blue' },
+        { type: 'indent2', text: 'Antigravity AI 사용량을 상태 표시줄에서 확인하는 확장.', color: 'normal' },
+        { type: 'indent2', text: '약 30KB, 외부 네트워크 호출 없이 로컬에서만 동작합니다.', color: 'normal' },
+        { type: 'indent2', text: 'Stack: TypeScript · VS Code API', color: 'dim' },
+        { type: 'indent2', text: 'marketplace.visualstudio.com/items?itemName=devcoramdeo.my-agy-usage', color: 'dim' },
         { type: 'normal', text: '' },
         { type: 'indent', text: '◆ dev.coramdeo 포트폴리오', color: 'blue' },
         { type: 'indent2', text: '지금 보고 계신 이 사이트 — Claude Code CLI 스타일 포트폴리오.', color: 'normal' },
@@ -640,13 +752,54 @@
     },
   };
 
+  // Fixed page text, keyed by data-i18n
+  const UI = {
+    en: {
+      placeholder: 'Type a command... (/help for list)',
+      inputLabel: 'Command',
+      langChip: '한국어',
+      boot: 'Type /help to get started.',
+      bootBubble: 'Hi there! Try /help',
+      welcome: 'Welcome back!',
+      tipsTitle: 'Tips for getting started',
+      tipHelp: 'Type <span class="cmd">/help</span> to see all available commands',
+      tipAbout: 'Try <span class="cmd">/about</span> to learn more',
+      tipLang: 'Use <span class="cmd">/lang</span> to switch to Korean · 한국어 전환',
+      recentTitle: 'Recent activity',
+      recentNote: 'Coramdeo Note — Flutter app release',
+      recentSite: 'Portfolio site — live update',
+      hint: '<span>?</span> for shortcuts &nbsp;·&nbsp; <span>↑↓</span> history &nbsp;·&nbsp; <span>Tab</span> autocomplete',
+    },
+    ko: {
+      placeholder: '명령어를 입력하세요... (/help)',
+      inputLabel: '명령어',
+      langChip: 'English',
+      boot: '/help 를 입력해 시작해보세요.',
+      bootBubble: '안녕하세요! /help 어때요?',
+      welcome: '다시 오셨네요!',
+      tipsTitle: '시작하기',
+      tipHelp: '<span class="cmd">/help</span> 로 전체 명령어 보기',
+      tipAbout: '<span class="cmd">/about</span> 으로 소개 보기',
+      tipLang: '<span class="cmd">/lang</span> 으로 영어 전환 · Switch to English',
+      recentTitle: '최근 활동',
+      recentNote: '코람데오 노트 — Flutter 앱 출시',
+      recentSite: '포트폴리오 사이트 — 업데이트',
+      hint: '<span>?</span> 도움말 &nbsp;·&nbsp; <span>↑↓</span> 히스토리 &nbsp;·&nbsp; <span>Tab</span> 자동완성',
+    },
+  };
+
   const output = document.getElementById('output');
   const input  = document.getElementById('cmd-input');
   const eaveBubble = document.getElementById('eave-bubble');
   const dropdown = document.getElementById('slash-dropdown');
+  const chips = document.getElementById('cmd-chips');
+
+  // Touch devices: focusing the input opens the keyboard, so only do it on request
+  const hasHover = window.matchMedia('(hover: hover)').matches;
 
   const welcomePanel = document.getElementById('welcome-panel');
   const panelToggle  = document.getElementById('panel-toggle');
+  const panelTitleBar = document.getElementById('panel-title-bar');
   let panelCollapsed = false;
   let panelCollapsedByCommand = false;
 
@@ -655,17 +808,27 @@
     panelCollapsed = true;
     welcomePanel.classList.add('collapsed');
     panelToggle.textContent = '▶';
+    panelTitleBar.setAttribute('aria-expanded', 'false');
   }
 
   function expandPanel() {
     welcomePanel.classList.remove('collapsed');
     panelToggle.textContent = '▼';
+    panelTitleBar.setAttribute('aria-expanded', 'true');
     panelCollapsed = false;
   }
 
-  document.getElementById('panel-title-bar').addEventListener('click', () => {
+  function togglePanel() {
     if (panelCollapsed) expandPanel();
     else collapsePanel();
+  }
+
+  panelTitleBar.addEventListener('click', togglePanel);
+  panelTitleBar.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      togglePanel();
+    }
   });
 
   const CMD_META = {
@@ -693,28 +856,27 @@
   let dropItems = [];
 
   function renderDropdown(val) {
-    const items = CMD_META[lang].filter(c => c.cmd.startsWith(val));
-    dropItems = items;
-    dropIdx = -1;
+    const items = CMD_META[lang].filter(c => c.cmd.startsWith(val.toLowerCase()));
     if (items.length === 0 || val === '') {
-      dropdown.classList.remove('visible');
-      dropdown.innerHTML = '';
+      hideDropdown();
       return;
     }
+    dropItems = items;
+    dropIdx = 0;
     dropdown.innerHTML = '';
     items.forEach((item, i) => {
       const div = document.createElement('div');
       div.className = 'slash-item';
+      div.id = `slash-item-${i}`;
+      div.setAttribute('role', 'option');
       div.innerHTML = `<span class="cmd-name">${item.cmd}</span><span class="cmd-desc">${item.desc}</span>`;
-      div.addEventListener('mousedown', (e) => {
-        e.preventDefault();
-        input.value = item.cmd;
-        hideDropdown();
-        input.focus();
-      });
+      div.addEventListener('mousedown', (e) => e.preventDefault()); // keep input focus
+      div.addEventListener('click', () => submit(item.cmd));
       dropdown.appendChild(div);
     });
     dropdown.classList.add('visible');
+    input.setAttribute('aria-expanded', 'true');
+    updateDropdownActive();
   }
 
   function hideDropdown() {
@@ -722,14 +884,44 @@
     dropdown.innerHTML = '';
     dropItems = [];
     dropIdx = -1;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
   }
 
   function updateDropdownActive() {
-    const els = dropdown.querySelectorAll('.slash-item');
-    els.forEach((el, i) => el.classList.toggle('active', i === dropIdx));
-    if (dropIdx >= 0 && dropItems[dropIdx]) {
-      input.value = dropItems[dropIdx].cmd;
-    }
+    dropdown.querySelectorAll('.slash-item').forEach((el, i) => {
+      el.classList.toggle('active', i === dropIdx);
+      el.setAttribute('aria-selected', String(i === dropIdx));
+    });
+    input.setAttribute('aria-activedescendant', `slash-item-${dropIdx}`);
+  }
+
+  function submit(cmd) {
+    input.value = '';
+    hideDropdown();
+    runCommand(cmd);
+  }
+
+  // ── Language ──
+  function renderChips() {
+    chips.innerHTML = '';
+    ['/about', '/skills', '/projects', '/contact', '/help', '/lang'].forEach((cmd) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cmd-chip';
+      btn.textContent = cmd === '/lang' ? UI[lang].langChip : cmd;
+      btn.addEventListener('click', () => submit(cmd));
+      chips.appendChild(btn);
+    });
+  }
+
+  function applyLang() {
+    const ui = UI[lang];
+    document.documentElement.lang = lang;
+    input.placeholder = ui.placeholder;
+    input.setAttribute('aria-label', ui.inputLabel);
+    document.querySelectorAll('[data-i18n]').forEach((el) => { el.innerHTML = ui[el.dataset.i18n]; });
+    renderChips();
   }
 
   function renderLine(item) {
@@ -753,10 +945,9 @@
     if (item.color === 'purple') div.classList.add('purple');
     if (item.color === 'dim')    div.classList.add('dim');
 
-    // linkify github/email
+    // linkify known sites and email
     let text = item.text;
-    text = text.replace(/(github\.com\/[^\s,]+)/g, '<a href="https://$1" target="_blank">$1</a>');
-    text = text.replace(/(play\.google\.com\/[^\s,]+)/g, '<a href="https://$1" target="_blank">$1</a>');
+    text = text.replace(/((?:github\.com|play\.google\.com|marketplace\.visualstudio\.com)\/[^\s,]+)/g, '<a href="https://$1" target="_blank" rel="noopener">$1</a>');
     text = text.replace(/(dev\.coramdeo@gmail\.com)/g, '<a href="mailto:$1">$1</a>');
 
     div.innerHTML = text;
@@ -765,7 +956,6 @@
 
   function printLines(lines) {
     lines.forEach(renderLine);
-    output.scrollTop = output.scrollHeight;
   }
 
   function printPromptEcho(cmd) {
@@ -773,6 +963,7 @@
     div.className = 'output-line accent';
     div.textContent = '❯ ' + cmd;
     output.appendChild(div);
+    return div;
   }
 
   function printError(msg) {
@@ -782,10 +973,13 @@
     output.appendChild(div);
   }
 
+  let eaveTimer = null;
+
   function showEave(msg) {
     eaveBubble.textContent = msg;
     eaveBubble.style.display = 'block';
-    setTimeout(() => { eaveBubble.style.display = 'none'; }, 3500);
+    clearTimeout(eaveTimer);
+    eaveTimer = setTimeout(() => { eaveBubble.style.display = 'none'; }, 3500);
   }
 
   function runCommand(raw) {
@@ -801,8 +995,13 @@
     history.unshift(raw.trim());
     histIdx = -1;
 
-    printPromptEcho(raw.trim());
+    const echo = printPromptEcho(raw.trim());
+    respond(cmd, raw);
+    // Start long answers at their first line instead of their last
+    output.scrollTop += echo.getBoundingClientRect().top - output.getBoundingClientRect().top - 8;
+  }
 
+  function respond(cmd, raw) {
     const t = i18n[lang];
 
     if (cmd === '/clear') {
@@ -837,6 +1036,8 @@
     if (cmd === '/lang') {
       const msg = t.langSwitched;
       lang = lang === 'en' ? 'ko' : 'en';
+      saveLang(lang);
+      applyLang();
       const div = document.createElement('div');
       div.className = 'output-line green';
       div.textContent = msg;
@@ -883,12 +1084,12 @@
     if (/^(what|what do you do|뭐해|뭐함|뭐하냐)/.test(s))
       return en ? 'I build cross-platform apps. Try /skills.' : '크로스플랫폼 앱을 만들어요. /skills 를 확인해보세요.';
 
-    // 채용 / 협업
-    if (/\b(hire|hiring|job|recruit|채용|협업|같이|일해)/.test(s))
+    // 채용 / 협업 (\b는 한글 앞에서 동작하지 않아 영어에만 적용)
+    if (/\b(hire|hiring|job|recruit)|채용|협업|같이|일해/.test(s))
       return en ? 'Interested in working together? Check /contact.' : '함께 일하고 싶으신가요? /contact 를 확인해보세요.';
 
     // 프로젝트 / 앱
-    if (/\b(app|project|portfolio|작업물|프로젝트|앱)/.test(s))
+    if (/\b(app|project|portfolio)|작업물|프로젝트|포트폴리오|앱/.test(s))
       return en ? 'Got some good ones. Run /projects.' : '프로젝트가 있어요. /projects 를 확인해보세요.';
 
     // 욕설 / 난센스
@@ -937,14 +1138,20 @@
     const dropVisible = dropdown.classList.contains('visible');
 
     // Arrow navigation in dropdown
-    if (dropVisible && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Tab')) {
+    if (dropVisible && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       e.preventDefault();
-      if (e.key === 'ArrowDown' || e.key === 'Tab') {
-        dropIdx = (dropIdx + 1) % dropItems.length;
-      } else {
-        dropIdx = (dropIdx - 1 + dropItems.length) % dropItems.length;
-      }
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      dropIdx = (dropIdx + step + dropItems.length) % dropItems.length;
       updateDropdownActive();
+      return;
+    }
+
+    // Tab completes a command; otherwise it moves focus as usual
+    if (e.key === 'Tab') {
+      if (e.shiftKey || !dropVisible) return;
+      e.preventDefault();
+      input.value = dropItems[dropIdx].cmd;
+      hideDropdown();
       return;
     }
 
@@ -956,10 +1163,7 @@
     if (e.key === 'Enter') {
       if (e.isComposing || e.keyCode === 229) return;
       e.preventDefault();
-      const val = input.value;
-      input.value = '';
-      hideDropdown();
-      runCommand(val);
+      submit(dropVisible ? dropItems[dropIdx].cmd : input.value);
       return;
     }
 
@@ -976,13 +1180,6 @@
         else { histIdx = -1; input.value = ''; }
         return;
       }
-      if (e.key === 'Tab') {
-        e.preventDefault();
-        const val = input.value;
-        const matches = COMMANDS.filter(c => c.startsWith(val));
-        if (matches.length === 1) input.value = matches[0];
-        return;
-      }
     }
   });
 
@@ -994,17 +1191,41 @@
     }
   });
 
-  // Auto focus
-  document.addEventListener('click', () => input.focus());
-  input.focus();
+  input.addEventListener('blur', hideDropdown);
+
+  // Auto focus — but never steal a text selection, a link or a button
+  if (hasHover) {
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('a, button, [role="button"]')) return;
+      if (!window.getSelection().isCollapsed) return;
+      input.focus();
+    });
+    input.focus();
+  }
+
+  // Fit the app to the area above the on-screen keyboard
+  const vv = window.visualViewport;
+  if (vv) {
+    const fit = () => {
+      if (vv.scale > 1.01) return; // pinch zoom, not a keyboard
+      document.body.style.height = `${vv.height}px`;
+      document.body.style.transform = vv.offsetTop ? `translateY(${vv.offsetTop}px)` : '';
+      document.body.classList.toggle('compact', vv.height < 480);
+    };
+    vv.addEventListener('resize', fit);
+    vv.addEventListener('scroll', fit);
+    fit();
+  }
+
+  applyLang();
 
   // Boot message
   setTimeout(() => {
     const div = document.createElement('div');
     div.className = 'output-line dim';
-    div.textContent = 'Type /help to get started.';
+    div.textContent = UI[lang].boot;
     output.appendChild(div);
-    showEave('Hi there! Try /help');
+    showEave(UI[lang].bootBubble);
   }, 300);
 })();
 </script>
